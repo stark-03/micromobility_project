@@ -84,6 +84,7 @@ export function ActiveRide({
   const sim = useSimulatedRide(rental.id);
   const elapsed = useElapsed(rental.startedAt);
   const here = currentPosition(rental);
+  const tracking = sim.running || (shareGps && gps.fixes > 0 && !gps.error);
 
   /** Stations to ride to, nearest first from where the vehicle is now. */
   const stations = useQuery({
@@ -197,8 +198,16 @@ export function ActiveRide({
         </Box>
         <Chip
           size="small"
-          color="success"
-          label={sim.running ? 'Simulating' : shareGps ? 'GPS live' : 'Live'}
+          color={tracking ? 'success' : 'warning'}
+          label={
+            sim.running
+              ? 'Simulating'
+              : shareGps
+                ? gps.fixes > 0
+                  ? 'GPS live'
+                  : 'Waiting for GPS'
+                : 'Not tracking'
+          }
         />
       </Box>
 
@@ -228,6 +237,12 @@ export function ActiveRide({
         <Typography variant="overline" color="text.secondary" className="leading-none">
           Journey tracking
         </Typography>
+        {!sim.running && !shareGps && (
+          <Alert severity="info">
+            The map follows the vehicle once it gets positions. On a phone, share your GPS. On a
+            laptop, press Simulate ride.
+          </Alert>
+        )}
         <FormControlLabel
           control={
             <Switch

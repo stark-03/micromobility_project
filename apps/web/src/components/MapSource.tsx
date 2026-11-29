@@ -85,6 +85,7 @@ export function MapSourceFrame({
   focus,
   focusLabel,
   trip,
+  live = false,
   children,
 }: {
   /** The Leaflet map, read when switching to Google to centre it on the same view. */
@@ -97,6 +98,12 @@ export function MapSourceFrame({
    * the same two points, with its distance, so the two can be compared.
    */
   trip?: { from: LngLat; to: LngLat; ourDistanceM?: number | null } | null;
+  /**
+   * A ride is being tracked. Google's keyless map cannot draw the vehicle or
+   * its trace, so the free map is shown until the ride ends, whatever the
+   * saved choice. The choice itself is kept for afterwards.
+   */
+  live?: boolean;
   children: React.ReactNode;
 }) {
   const { source, setSource } = useMapSource();
@@ -116,7 +123,7 @@ export function MapSourceFrame({
     setSource(next);
   }
 
-  const google = source === 'google';
+  const google = source === 'google' && !live;
   const shown = google ? (view ?? captureView()) : null;
   // A chosen point is what a reviewer wants to check, so Google centres and pins it.
   const center = focus ?? shown?.center ?? null;
@@ -177,10 +184,18 @@ export function MapSourceFrame({
         </Box>
       )}
 
+      {live && source === 'google' && (
+        <Box className="pointer-events-none absolute left-1/2 top-14 z-[1200] -translate-x-1/2 rounded-md border border-ink-700 bg-ink-900 px-3 py-1.5">
+          <Typography variant="caption" color="text.secondary">
+            Live tracking shows on the free map. Google returns when the ride ends.
+          </Typography>
+        </Box>
+      )}
+
       <ToggleButtonGroup
         exclusive
         size="small"
-        value={source}
+        value={live ? 'osm' : source}
         onChange={(_e, v: MapSource | null) => choose(v)}
         aria-label="Map"
         className="absolute right-3 top-3 z-[1200]"
@@ -189,7 +204,7 @@ export function MapSourceFrame({
         <ToggleButton value="osm" sx={{ px: 1.5, textTransform: 'none' }}>
           Free map
         </ToggleButton>
-        <ToggleButton value="google" sx={{ px: 1.5, textTransform: 'none' }}>
+        <ToggleButton value="google" disabled={live} sx={{ px: 1.5, textTransform: 'none' }}>
           Google
         </ToggleButton>
       </ToggleButtonGroup>

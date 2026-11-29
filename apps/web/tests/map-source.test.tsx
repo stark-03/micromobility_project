@@ -83,6 +83,16 @@ describe('switching between the free map and Google', () => {
     expect(link.getAttribute('href')).toBe(googleDirectionsLink(from, to));
   });
 
+  it('shows the free map during a live ride, even when Google was chosen', () => {
+    useMapSource.getState().setSource('google');
+    frame({ live: true, focus: [74.5, 15.85] });
+    expect(screen.queryByTitle('Google Maps')).toBeNull();
+    expect(screen.getByText(/Live tracking shows on the free map/)).toBeDefined();
+    expect(screen.getByRole('button', { name: 'Google' })).toHaveProperty('disabled', true);
+    // The saved choice is kept for after the ride.
+    expect(useMapSource.getState().source).toBe('google');
+  });
+
   it('remembers the choice across screens', () => {
     frame();
     fireEvent.click(screen.getByRole('button', { name: 'Google' }));
