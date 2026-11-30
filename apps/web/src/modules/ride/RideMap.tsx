@@ -261,6 +261,7 @@ export function RideMap({
       focus={focus}
       focusLabel={focusLabel}
       trip={!vehicleAt && origin && destination ? { from: origin, to: destination } : null}
+      live={vehicleAt !== null}
     >
       <div ref={container} className="absolute inset-0" data-testid="ride-map" />
       {tilesFailed && (
